@@ -1,10 +1,14 @@
-# 🩸 Blood Donation Support System — Donor, Event, and Blood-Inventory Management Platform
+# 🩸 Blood Donation Support System
 
-> A full-stack web platform that connects blood donors, healthcare staff, and administrators to coordinate donations, blood inventory, emergency requests, and donor outreach.
+> A web platform where donors, patients and medical staff can register donations, run events, track blood stock and find compatible donors nearby.
+
+![Demo](images/demo.gif)
 
 ## Overview
 
-Blood Donation Support System digitizes key blood-donation workflows, including donor registration, event scheduling, donation check-in, blood inventory management, emergency blood requests, and certificate issuance. It supports three role-based user groups—Members, Staff, and Administrators—through dedicated workflows and dashboards. The platform is designed for blood-donation organizations that need to manage both online and offline donation activities in one system.
+Donors, people who need blood and medical staff often work through separate channels. This system gives them one place to register for donation events, check in, manage blood stock, handle emergency requests and issue certificates. It has three roles: **Member, Staff and Administrator**.
+
+Team project, June–July 2025.
 
 ## Links
 
@@ -14,7 +18,15 @@ Blood Donation Support System digitizes key blood-donation workflows, including 
 
 ## 📸 Demo
 
-[▶️ Watch video demo](https://youtu.be/MysxRsEf8iM)
+[▶️ Short demo (36 seconds)](demo/demo.mp4) · [Full demo on YouTube](https://youtu.be/MysxRsEf8iM)
+
+| Home page | Donor benefits |
+| --- | --- |
+| ![Home page](images/home.webp) | ![Donor benefits](images/benefits.webp) |
+| **Blood type compatibility** | **Blood stock dashboard** |
+| ![Blood type compatibility](images/compatibility.webp) | ![Blood stock dashboard](images/dashboard.webp) |
+
+Screens were recorded locally with sample data.
 
 ## Tech Stack
 
@@ -37,22 +49,34 @@ Blood Donation Support System digitizes key blood-donation workflows, including 
 
 ## Architecture
 
-```text
-React 19 + Vite SPA
-        |
-        v
-Spring Boot REST API
-        |
-        +-- Controller
-        +-- Service
-        +-- Repository
-        +-- Entity / DTO / Mapper
-        |
-        v
-MySQL
+```mermaid
+flowchart TD
+    Web[React web app] -->|REST + JWT| API[Spring Boot API]
+    API --> DB[(MySQL)]
+    API --> Goong[Goong Maps]
+    API --> FCM[Firebase Cloud Messaging]
+    API --> Media[Cloudinary]
+    API --> Mail[Gmail SMTP]
 ```
 
-The backend follows a layered **Controller → Service → Repository → Entity** architecture. DTO and MapStruct mapper layers separate API contracts from persistence models, while Spring Security centralizes JWT authentication and role-based authorization. The React client uses route-level protection and Context-based state providers for authentication, notifications, events, donation flows, and related features.
+The backend follows a layered **Controller → Service → Repository → Entity** structure. DTOs and MapStruct mappers keep the API separate from the database model, and Spring Security handles JWT login and roles.
+
+### Finding a nearby donor
+
+```mermaid
+sequenceDiagram
+    actor Staff
+    participant API as Spring Boot API
+    participant DB as MySQL
+    participant Goong as Goong Maps
+    Staff->>API: Blood type and address
+    API->>DB: Look up compatible blood types
+    DB-->>API: Matching donors
+    API->>Goong: Geocode the address
+    API->>Goong: Distance to each donor
+    Goong-->>API: Distances
+    API-->>Staff: Donors, nearest first
+```
 
 ## My Role
 
@@ -62,6 +86,8 @@ The backend follows a layered **Controller → Service → Repository → Entity
 - Developed donation-event workflows: event APIs/UI, event registration, staff check-in, donation history, result handling, offline registration, and validation improvements.
 - Built location-enabled donor lookup using Goong Maps, including map integration and nearby-donor search functionality.
 - Contributed administrative and operational modules, including staff/member management, Q&A, feedback, blogs, emergency requests, role authorization, and frontend API integration.
+
+**The hardest part** was the token flow (refresh, introspection, logout) and the path from event to check-in. I reworked these two the most.
 
 ## Project Scale
 
